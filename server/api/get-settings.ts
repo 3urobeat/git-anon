@@ -4,7 +4,7 @@
  * Created Date: 2024-03-23 23:57:07
  * Author: 3urobeat
  *
- * Last Modified: 2024-04-01 18:49:54
+ * Last Modified: 2024-04-11 18:45:37
  * Modified By: 3urobeat
  *
  * Copyright (c) 2024 3urobeat <https://github.com/3urobeat>
@@ -15,13 +15,15 @@
  */
 
 
+import fs from "fs";
 import { useSettingsDb } from "../../composables/useSettingsDb";
+import { Settings } from "~/model/settings";
 
 
 /**
  * This API route gets all stored settings and returns them
  * Params: {}
- * Returns: { name: string, value: any }[]
+ * Returns: { gitConfig: string }
  */
 
 
@@ -33,9 +35,19 @@ export default defineEventHandler(async () => {
 
     console.log("API get-settings: Received request");
 
+    const data: Settings = {
+        gitConfig: ""
+    };
 
-    // Get all settings and their values
-    const data = await db.findAsync({});
+    // Load local gitconfig
+    if (fs.existsSync("data/repository/.git/config")) {
+        data.gitConfig = fs.readFileSync("./data/repository/.git/config").toString();
+    } else {
+        fs.writeFileSync("data/repository/.git/config", "");
+    }
+
+    // Get all other settings and their values
+    //Object.assign(data, await db.findAsync({}));
 
     return data;
 
